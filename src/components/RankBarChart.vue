@@ -49,11 +49,11 @@ const fmtValue = (v) => (state.barMode === 'count' ? `${fmtCount(v)} 件` : fmtR
 const isMinor = (r, type) => Math.abs(r.rankDelta) <= 2 || (type === '暴力' && r.smallN)
 
 let g, axisG, headG, x
-// 依目前案類的 22 縣市犯罪率建立 5 級色階
-const rateColor = (v) => rateColorScale(counties.map((c) => c[state.crimeType].rate))(v)
 
 function draw(animate) {
 	const type = state.crimeType
+	// 每次繪製只建立一次 5 級色階，避免對 22 條橫條重複計算
+	const rateColor = rateColorScale(counties.map((c) => c[type].rate))
 	const innerW = W.value - M.left - M.right
 	x.range([0, innerW])
 	// 由高到低；數值相同時依縣市名稱，讓順序穩定
@@ -321,12 +321,6 @@ watch(
 	padding: 20px 24px;
 	display: inline-block;
 }
-.chart-header {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	gap: 24px;
-}
 .kicker {
 	margin: 0;
 	font-size: var(--font-min);
@@ -381,11 +375,6 @@ h2 {
 		inset 0 0 0 2px var(--ink),
 		inset 0 0 0 4px var(--sheet);
 }
-.caption {
-	color: var(--color-ink-soft);
-	font-size: var(--font-min);
-	margin: 8px 0 4px;
-}
 
 .table-btn {
 	flex: none;
@@ -404,11 +393,6 @@ h2 {
 	justify-content: space-between;
 	align-items: flex-start;
 	gap: 16px;
-}
-.head-right {
-	display: flex;
-	align-items: center;
-	gap: 12px;
 }
 svg {
 	display: block;

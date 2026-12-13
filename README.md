@@ -10,8 +10,8 @@
 
 ## 📸 專案執行成果展示
 
-<a href="./docs/網站製作文件/screenshots/step8-完整頁面.png" target="_blank" rel="noopener noreferrer">
-  <img src="./docs/網站製作文件/screenshots/step8-完整頁面.png" alt="專案完整頁面：發現卡、控制列、排名橫條圖、散佈圖與等積方塊地圖" style="width: 75%;" />
+<a href="./docs/網站製作文件/screenshots/final-最新完整頁面.png" target="_blank" rel="noopener noreferrer">
+  <img src="./docs/網站製作文件/screenshots/final-最新完整頁面.png" alt="專案完整頁面：發現卡、控制列、排名橫條圖、等積方塊地圖與散佈圖" style="width: 75%;" />
 </a>
 
 各步驟截圖見 [`docs/網站製作文件/screenshots/`](./docs/網站製作文件/screenshots/)。

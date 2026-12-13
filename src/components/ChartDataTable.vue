@@ -3,7 +3,7 @@
 import * as d3 from 'd3'
 import { computed } from 'vue'
 import { useCrimeData } from '../composables/useCrimeData.js'
-import { useViewState } from '../composables/useViewState.js'
+import { passesFilter, useViewState } from '../composables/useViewState.js'
 
 const props = defineProps({
   kind: { type: String, required: true }, // 'A' 排名橫條圖 | 'B' 等積方塊地圖 | 'C' 散佈圖
@@ -33,9 +33,16 @@ const rows = computed(() => {
       clearance: d.clearance === null ? '—（無案件）' : `${f2(d.clearance)}%`,
       pop: `${d3.format(',.1f')(c.pop / 1e4)} 萬`,
       note: isViolent.value && d.count === 0 ? '本年 0 件' : isViolent.value && d.smallN ? '件數少於 30' : '',
+      dimmed: !passesFilter(c, state.filter),
     }
   })
 })
+
+function isFocused(id) {
+  const focus = state.pinned ?? state.hovered
+  if (focus) return id === focus
+  return !!state.brushed?.includes(id)
+}
 
 const caption = computed(() => {
   const t = { 全般: '全般刑案', 暴力: '暴力犯罪', 竊盜: '竊盜' }[state.crimeType]
@@ -65,7 +72,7 @@ const caption = computed(() => {
         </tr>
       </thead>
       <tbody>
-        <tr v-for="r in rows" :key="r.id" :class="{ focused: r.id === (state.pinned ?? state.hovered) }">
+        <tr v-for="r in rows" :key="r.id" :class="{ focused: isFocused(r.id), dimmed: r.dimmed }">
           <th scope="row">{{ r.id }}</th>
           <td v-if="kind !== 'A'">{{ r.region }}</td>
           <td v-if="kind === 'A'">{{ r.six }}</td>
@@ -119,5 +126,8 @@ thead th {
 }
 tr.focused {
   background: rgba(244, 197, 66, 0.35);
+}
+tr.dimmed {
+  opacity: 0.45;
 }
 </style>

@@ -31,10 +31,11 @@ defense-qa.md
 LEARNING_REFLECTION.md
 walkthrough.md
 
-# documents
+# documents & videos
 *.pdf
 *.docx
 *.doc
+*.mp4
 ~$*
 
 # Claude Code 個人設定

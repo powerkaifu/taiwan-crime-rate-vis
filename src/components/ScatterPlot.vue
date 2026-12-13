@@ -2,7 +2,7 @@
 // 圖表 C：犯罪率 × 破獲率散佈圖（規格書 §4.2）
 // 以 22 縣市中位數分區；象限只寫位置描述，不貼價值標籤。
 import * as d3 from 'd3'
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useCrimeData } from '../composables/useCrimeData.js'
 import { emphasis, passesFilter, useViewState } from '../composables/useViewState.js'
 import { fmtPct, fmtRate } from '../utils/format.js'
@@ -43,7 +43,6 @@ const headline = computed(() => headlineScatter(counties, meta, state.crimeType,
 const typeLabel = computed(() => ({ 全般: '全般刑案', 暴力: '暴力犯罪', 竊盜: '竊盜' })[state.crimeType])
 const isViolent = computed(() => state.crimeType === '暴力')
 const medians = computed(() => meta.types[state.crimeType])
-const fmt = d3.format(',.2f')
 // 破獲率剛好等於中位數（落在分隔線上）的縣市數：不計入四區
 const onMedian = ref(0)
 
@@ -111,6 +110,27 @@ function placeLabels(data, type, ids) {
     place.set(id, pick)
   }
   return place
+}
+
+/** 更新四角象限標籤背景框（SVG 隱藏為 display:none 時 getBBox 會回傳 0 或拋錯，故加保護） */
+function updateQuadBgs() {
+  if (!g) return
+  g.selectAll('g.quad').each(function () {
+    const gq = d3.select(this)
+    const txNode = gq.select('text').node()
+    if (!txNode) return
+    try {
+      const bb = txNode.getBBox()
+      if (bb.width <= 0 || bb.height <= 0) return
+      gq.select('rect')
+        .attr('x', bb.x - 6)
+        .attr('y', bb.y - 3)
+        .attr('width', bb.width + 12)
+        .attr('height', bb.height + 6)
+    } catch {
+      // 隱藏狀態下 Firefox 會拋 NS_ERROR_FAILURE，切回圖表時再重算
+    }
+  })
 }
 
 function draw(animate) {
@@ -198,19 +218,13 @@ function draw(animate) {
   g.selectAll('g.quad').each(function (q) {
     const gq = d3.select(this)
     const [px, py, anchor] = quadPos[q.key]
-    const tx = gq
-      .select('text')
+    gq.select('text')
       .attr('x', px)
       .attr('y', py)
       .attr('text-anchor', anchor)
       .text(`${q.text}（${qCount[q.key]} 縣市）`)
-    const bb = tx.node().getBBox()
-    gq.select('rect')
-      .attr('x', bb.x - 6)
-      .attr('y', bb.y - 3)
-      .attr('width', bb.width + 12)
-      .attr('height', bb.height + 6)
   })
+  updateQuadBgs()
 
   // 暴力犯罪：犯罪率的 95% 信賴區間（水平線）
   g.select('g.cis')
@@ -418,6 +432,13 @@ watch(() => state.crimeType, () => draw(true))
 // 篩選會改變標題點名的縣市，標籤要重新擺放
 watch(() => state.filter, () => draw(false))
 watch(() => [state.hovered, state.pinned, state.filter, state.brushed], () => updateEmphasis())
+// 資料表切回圖表時 SVG 恢復可見，補量測一次象限標籤背景框
+watch(showTable, async (isTable) => {
+  if (!isTable) {
+    await nextTick()
+    updateQuadBgs()
+  }
+})
 // 框選被清除（Esc、清除按鈕、換案類、發現卡）時，移除圖上的框
 watch(
   () => state.brushed,

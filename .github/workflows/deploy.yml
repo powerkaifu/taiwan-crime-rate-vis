@@ -33,7 +33,10 @@ jobs:
           cache: 'npm'
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
+
+      - name: Run data verification
+        run: npm run check
 
       - name: Build project
         run: npm run build
