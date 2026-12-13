@@ -93,9 +93,9 @@ onBeforeUnmount(() => {
           <span class="part">{{ state.brushed.slice(0, 8).join('、') }}{{ state.brushed.length > 8 ? ' 等' : '' }}</span>
           <button type="button" class="clear-brush" @click.stop="clearBrush">清除框選</button>
         </span>
-        <span v-else class="hint">滑鼠移到縣市上看數字；點一下鎖定，這裡會顯示它的摘要；在圖 C 拖曳可框選多個縣市；點空白處或按 Esc 取消。</span>
+        <span v-else class="hint">懸停看數字・點擊鎖定・圖 C 可拖曳框選・Esc 取消</span>
       </p>
-      <p v-if="state.filter !== 'all'" class="status note">其他縣市變淡但保留；名次與中位數仍以全國 22 縣市計算。</p>
+      <p v-if="state.filter !== 'all'" class="status note">非目標縣市淡化保留；名次與中位數仍以全國計算。</p>
     </div>
   </div>
 </template>

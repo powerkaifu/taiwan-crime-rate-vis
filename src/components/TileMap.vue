@@ -177,13 +177,13 @@ watch(() => [state.hovered, state.pinned, state.filter, state.brushed], () => up
       </div>
       <button class="table-btn" :aria-pressed="showTable" @click="showTable = !showTable">{{ showTable ? '顯示圖表' : '資料表' }}</button>
     </div>
-    <p class="caption">每個縣市一格、大小相同；顏色分 5 級，越深每十萬人犯罪率越高（與圖 A 同色）。左欄為離島。</p>
+    <p class="caption">每縣市一格（左欄離島）；顏色越深，犯罪率越高。</p>
     <ChartDataTable v-if="showTable" kind="B" :style="{ width: `${W}px` }" />
-    <svg v-show="!showTable" ref="svgRef" :viewBox="`0 0 ${W} ${H}`" :width="W" :height="H" role="img" :aria-label="`${typeLabel}各縣市犯罪率等積方塊地圖`" />
+    <svg v-show="!showTable" ref="svgRef" :viewBox="`0 0 ${W} ${H}`" :width="W" :height="H" role="group" :aria-label="`${typeLabel}各縣市犯罪率等積方塊地圖，可用 Tab 鍵逐一瀏覽縣市`" />
     <div v-show="!showTable" class="legend" aria-hidden="true">
       <RateLegend :type="state.crimeType" />
     </div>
-    <p v-if="isViolent" class="note">白色細斜線：件數少於 30，犯罪率容易因少數案件大幅變動；灰色斜線：本年 0 件。</p>
+    <p v-if="isViolent" class="note">白色細斜線：不足 30 件（名次易波動）；灰色斜線：0 件。</p>
   </section>
 </template>
 

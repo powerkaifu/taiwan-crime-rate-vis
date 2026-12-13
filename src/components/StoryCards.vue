@@ -85,7 +85,7 @@ function choose(story) {
     >
       <span class="title">{{ s.title }}</span>
       <span class="body">{{ s.body }}</span>
-      <span class="go">套用並捲到圖 {{ s.target === '.chart-a' ? 'A' : s.target === '.chart-b' ? 'B' : 'C' }}</span>
+      <span class="go">查看圖 {{ s.target === '.chart-a' ? 'A' : s.target === '.chart-b' ? 'B' : 'C' }}</span>
     </button>
   </section>
 </template>

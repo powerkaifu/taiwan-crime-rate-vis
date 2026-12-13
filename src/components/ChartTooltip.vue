@@ -14,18 +14,34 @@ const pos = ref({ x: 0, y: 0 })
 const tipRef = ref(null)
 const OFFSET = 16
 const BOX_W = 320
-function onMove(e) {
-  // 靠近視窗右緣時改放在滑鼠左側；靠近視窗底緣時改放在滑鼠上方
-  const x = e.clientX + OFFSET + BOX_W > window.innerWidth ? e.clientX - OFFSET - BOX_W : e.clientX + OFFSET
+function placeAt(cx, cy) {
+  // 靠近視窗右緣時改放在目標左側；靠近視窗底緣時改放在目標上方
+  const x = cx + OFFSET + BOX_W > window.innerWidth ? Math.max(8, cx - OFFSET - BOX_W) : cx + OFFSET
   const tipH = tipRef.value?.offsetHeight || 220
   const y =
-    e.clientY + OFFSET + tipH > window.innerHeight
-      ? Math.max(8, e.clientY - OFFSET - tipH)
-      : e.clientY + OFFSET
+    cy + OFFSET + tipH > window.innerHeight
+      ? Math.max(8, cy - OFFSET - tipH)
+      : cy + OFFSET
   pos.value = { x, y }
 }
-onMounted(() => window.addEventListener('mousemove', onMove))
-onBeforeUnmount(() => window.removeEventListener('mousemove', onMove))
+function onMove(e) {
+  placeAt(e.clientX, e.clientY)
+}
+// 鍵盤 Tab 聚焦到圖表縣市時，依聚焦元素位置定位 Tooltip（避免停在左上角 (0, 0)）
+function onFocusIn(e) {
+  const target = e.target?.closest?.('g.row, g.dot, g.tile')
+  if (!target) return
+  const rect = target.getBoundingClientRect()
+  placeAt(rect.right, rect.top + rect.height / 2)
+}
+onMounted(() => {
+  window.addEventListener('mousemove', onMove)
+  window.addEventListener('focusin', onFocusIn)
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('mousemove', onMove)
+  window.removeEventListener('focusin', onFocusIn)
+})
 
 const county = computed(() => (state.hovered ? byId.get(state.hovered) : null))
 const typeLabel = computed(() => ({ 全般: '全般刑案', 暴力: '暴力犯罪', 竊盜: '竊盜' })[state.crimeType])
@@ -71,13 +87,13 @@ const medianClr = computed(() => fmtPct(meta.types[state.crimeType].medianCleara
   position: fixed;
   z-index: 10;
   pointer-events: none;
-  background: rgba(31, 42, 58, 0.94);
-  color: #f7f6f2;
+  background: rgba(28, 42, 46, 0.94);
+  color: var(--paper);
   border-radius: 10px;
   padding: 12px 14px;
   font-size: var(--font-min);
   line-height: 1.5;
-  box-shadow: 0 8px 24px rgba(31, 42, 58, 0.25);
+  box-shadow: 0 8px 24px rgba(28, 42, 46, 0.25);
 }
 p {
   margin: 0;

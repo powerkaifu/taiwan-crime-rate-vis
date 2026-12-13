@@ -30,7 +30,7 @@ const rows = computed(() => {
       rankRate: d.rankRate,
       delta: d.rankDelta === 0 ? '0' : `${d.rankDelta > 0 ? '上升' : '下降'} ${Math.abs(d.rankDelta)}`,
       ci: isViolent.value ? `${f2(d.ciLow)}～${f2(d.ciHigh)}` : '',
-      clearance: d.clearance === null ? '—（無案件）' : `${d.clearance}%`,
+      clearance: d.clearance === null ? '—（無案件）' : `${f2(d.clearance)}%`,
       pop: `${d3.format(',.1f')(c.pop / 1e4)} 萬`,
       note: isViolent.value && d.count === 0 ? '本年 0 件' : isViolent.value && d.smallN ? '件數少於 30' : '',
     }
@@ -56,8 +56,8 @@ const caption = computed(() => {
           <th scope="col">發生件數</th>
           <th v-if="kind === 'A'" scope="col">件數名次</th>
           <th scope="col">每十萬人犯罪率</th>
-          <th scope="col">率名次</th>
-          <th v-if="kind === 'A'" scope="col">換算後名次</th>
+          <th scope="col">犯罪率名次</th>
+          <th v-if="kind === 'A'" scope="col">名次變動</th>
           <th v-if="isViolent" scope="col">95% 信賴區間</th>
           <th v-if="kind === 'C'" scope="col">破獲率</th>
           <th v-if="kind === 'C'" scope="col">推估人口</th>
@@ -118,6 +118,6 @@ thead th {
   background: var(--color-bg-alt);
 }
 tr.focused {
-  background: #fdf0e3;
+  background: rgba(244, 197, 66, 0.35);
 }
 </style>

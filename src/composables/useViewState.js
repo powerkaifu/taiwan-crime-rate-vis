@@ -25,6 +25,7 @@ export function useViewState() {
     },
     setFilter: (f) => {
       state.filter = f
+      state.brushed = null // 換篩選後原框選可能包含已淡化縣市，一併清除
       state.activeStory = null
     },
     // 發現卡：一次設定案類、排序依據、篩選與鎖定縣市（規格書 §5.2 第 6 點）
@@ -38,11 +39,19 @@ export function useViewState() {
       state.activeStory = story.id
     },
     hover: (id) => (state.hovered = id),
-    // 再點同一縣市＝取消鎖定
-    togglePin: (id) => (state.pinned = state.pinned === id ? null : id),
+    // 再點同一縣市＝取消鎖定；建立新鎖定時清除框選，避免兩種選取狀態並存衝突
+    togglePin: (id) => {
+      const next = state.pinned === id ? null : id
+      state.pinned = next
+      if (next) state.brushed = null
+    },
     clearPin: () => (state.pinned = null),
-    // 圖 C 框選（brush）：一次選取多個縣市，三圖同步標示
-    setBrushed: (ids) => (state.brushed = ids && ids.length ? ids : null),
+    // 圖 C 框選（brush）：一次選取多個縣市，三圖同步標示；有框選時解除單點鎖定
+    setBrushed: (ids) => {
+      const next = ids && ids.length ? ids : null
+      state.brushed = next
+      if (next) state.pinned = null
+    },
     clearBrush: () => (state.brushed = null),
   }
 }

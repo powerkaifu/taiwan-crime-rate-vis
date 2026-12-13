@@ -22,14 +22,14 @@ const { state, hover, togglePin, setBarMode } = useViewState()
 const svgRef = ref(null)
 const showTable = ref(false)
 const ROW_H = 22
-const M = { top: 40, right: 300, bottom: 8, left: 76 }
+const M = { top: 40, right: 314, bottom: 8, left: 76 }
 // 寬度＝內容區 − 間距 − 圖 B 卡片 − 本卡片內距與邊框
 const contentW = useLayoutWidth()
 const W = computed(() => contentW.value - GRID_GAP - TILE_CARD_W - CARD_CHROME)
 const H = M.top + counties.length * ROW_H + M.bottom
 const DURATION = 750
 const VAL_DX = 24 // 數值欄距離軸線右端
-const RANK_DX = 112 // 名次欄距離軸線右端
+const RANK_DX = 126 // 名次欄距離軸線右端（預留「0.00（0 件）」與大件數寬度）
 
 const TYPE = { 全般: '全般刑案', 暴力: '暴力犯罪', 竊盜: '竊盜' }
 const typeLabel = computed(() => TYPE[state.crimeType])
@@ -291,10 +291,9 @@ watch(
 			<RateLegend v-if="state.barMode === 'rate'" :type="state.crimeType" class="ramp" />
 			<span v-else class="swatch sw-count" />
 			<template v-if="state.barMode === 'rate'"
-				><br />青色深淺＝每十萬人犯罪率分 5 級，每級約 4-5 個縣市（與圖 B 同色）。右側「<s>17</s> → 1」：件數排第 17，換算人口後排第 1；▲
-				名次往前（犯罪率排名比件數排名高），▼ 往後。</template
+				><br />5 級分位色階（同圖 B）｜右側「<s>17</s> → 1」為件數名次更正為犯罪率名次，▲ 往前、▼ 往後。</template
 			>
-			<template v-else>灰色＝發生件數（還沒依人口換算）。括號內是換算成每十萬人犯罪率後的名次。</template>
+			<template v-else>灰色＝未換算人口之發生件數；括號內為換算後的犯罪率名次。</template>
 		</p>
 		<ChartDataTable v-if="showTable" kind="A" :style="{ width: `${W}px` }" />
 		<svg
@@ -307,9 +306,9 @@ watch(
 			:aria-label="`${typeLabel}各縣市排名橫條圖，可用 Tab 鍵逐一瀏覽縣市`"
 		/>
 		<ul v-show="!showTable" class="notes">
-			<li>名次只差 2 名以內{{ isViolent ? '，或件數少於 30' : '' }}時，▲▼ 以淡色顯示：差距小，不宜過度解讀。</li>
-			<li v-if="showCI">細線為犯罪率的 95% 信賴區間；▸ 表示區間超出座標範圍。</li>
-			<li v-if="isViolent">「件數少」：件數少於 30，犯罪率容易因少數案件大幅變動。</li>
+			<li>名次差 2 名以內{{ isViolent ? '或件數少於 30' : '' }}時，▲▼ 以淡色顯示。</li>
+			<li v-if="showCI">細線＝95% 信賴區間（▸ 超出軸距）；「件數少」為不足 30 件，名次易波動。</li>
+			<li v-else-if="isViolent">「件數少」為不足 30 件，換算犯罪率易受少數案件波動。</li>
 		</ul>
 	</section>
 </template>

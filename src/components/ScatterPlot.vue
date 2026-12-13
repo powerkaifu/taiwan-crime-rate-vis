@@ -4,7 +4,7 @@
 import * as d3 from 'd3'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useCrimeData } from '../composables/useCrimeData.js'
-import { emphasis, useViewState } from '../composables/useViewState.js'
+import { emphasis, passesFilter, useViewState } from '../composables/useViewState.js'
 import { fmtPct, fmtRate } from '../utils/format.js'
 import { headlineScatter, scatterHits } from '../utils/headlines.js'
 import { dur } from '../utils/motion.js'
@@ -400,7 +400,7 @@ function onBrush(event) {
   const type = state.crimeType
   const [[x0, y0], [x1, y1]] = sel
   const ids = counties
-    .filter((c) => c[type].clearance !== null)
+    .filter((c) => c[type].clearance !== null && passesFilter(c, state.filter))
     .filter((c) => {
       const px = x(c[type].rate)
       const py = y(c[type].clearance)
@@ -437,7 +437,7 @@ watch(
       <button class="table-btn" :aria-pressed="showTable" @click="showTable = !showTable">{{ showTable ? '顯示圖表' : '資料表' }}</button>
     </div>
     <div class="caption-row">
-      <p class="caption">虛線為 22 縣市中位數；點越大代表推估人口越多；固定標出六都與極端值，其他縣市移上去看名稱。</p>
+      <p class="caption">虛線為全國中位數；圓面積＝推估人口；其餘縣市懸停看名稱。</p>
       <span v-show="!showTable" class="pop-legend" aria-hidden="true">
         <span>推估人口：</span>
         <template v-for="l in popLegend" :key="l.label">
@@ -449,13 +449,11 @@ watch(
       </span>
     </div>
     <ChartDataTable v-if="showTable" kind="C" :style="{ width: `${svgW}px` }" />
-    <svg v-show="!showTable" ref="svgRef" :viewBox="`0 0 ${svgW} ${H}`" :width="svgW" :height="H" role="img" :aria-label="`${typeLabel}各縣市犯罪率與破獲率散佈圖`" />
+    <svg v-show="!showTable" ref="svgRef" :viewBox="`0 0 ${svgW} ${H}`" :width="svgW" :height="H" role="group" :aria-label="`${typeLabel}各縣市犯罪率與破獲率散佈圖，可用 Tab 鍵逐一瀏覽縣市`" />
     <ul v-show="!showTable" class="notes">
-      <li>破獲率＝破獲件數 ÷ 發生件數；破獲數包含往年積案，所以可能超過 100%，不能當成「當年案件被破獲的比例」。</li>
-      <li v-if="isViolent">細線為犯罪率的 95% 信賴區間；暴力犯罪件數少，區間很寬的縣市，位置不宜過度解讀。</li>
-      <li v-if="isViolent">連江縣 2025 年暴力犯罪 0 件，破獲率無法計算，未畫入本圖。</li>
-      <li>在圖上空白處拖曳可框選多個縣市，圖 A、B 會同步標示；按 Esc 或在框外點一下取消。</li>
-      <li v-if="onMedian > 0">四個角落的縣市數以全國計算；破獲率剛好等於中位數的 {{ onMedian }} 個縣市落在分隔線上，不計入四區。</li>
+      <li>破獲數含往年積案，破獲率可能超過 100%（非當年案件破獲比例）；在空白處拖曳可框選連動三圖。</li>
+      <li v-if="isViolent">水平細線＝95% 信賴區間；連江縣 0 件未畫入，破獲率中位數以 21 縣市計算。</li>
+      <li v-if="onMedian > 0">有 {{ onMedian }} 縣市破獲率剛好落在中位數線上，不計入四區計數。</li>
     </ul>
   </section>
 </template>
@@ -564,12 +562,12 @@ svg :deep(.quad-bg) {
 }
 svg :deep(.quad-text) {
   fill: var(--slate);
-  font-size: 13px;
+  font-size: var(--font-min);
   font-weight: 600;
 }
 svg :deep(.axis-hint) {
   fill: var(--color-muted);
-  font-size: 13px;
+  font-size: var(--font-min);
 }
 svg :deep(.med) {
   stroke: #9aa7ab;
