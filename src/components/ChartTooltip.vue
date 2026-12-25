@@ -65,15 +65,15 @@ const medianClr = computed(() => fmtPct(meta.types[state.crimeType].medianCleara
     <p class="type">{{ typeLabel }}・2025 年</p>
     <dl>
       <dt>每十萬人犯罪率</dt>
-      <dd>{{ rateFmt(d.rate) }}（全國第 {{ d.rankRate }}）</dd>
+      <dd>{{ rateFmt(d.rate) }}（全國第 {{ d.rankRate }} 名）</dd>
       <template v-if="state.crimeType === '暴力'">
-        <dt>95% 信賴區間</dt>
+        <dt>犯罪率 95% 信賴區間</dt>
         <dd>{{ rateFmt(d.ciLow) }}～{{ rateFmt(d.ciHigh) }}</dd>
       </template>
       <dt>發生件數</dt>
-      <dd>{{ d3.format(',')(d.count) }} 件（全國第 {{ d.rankCount }}）</dd>
+      <dd>{{ d3.format(',')(d.count) }} 件（全國第 {{ d.rankCount }} 名）</dd>
       <dt>破獲率</dt>
-      <dd>{{ d.clearance === null ? '—（無案件）' : fmtPct(d.clearance) }}（中位數 {{ medianClr }}）</dd>
+      <dd>{{ d.clearance === null ? '—（無案件）' : fmtPct(d.clearance) }}（全國中位數 {{ medianClr }}）</dd>
       <dt>推估人口</dt>
       <dd>{{ popText }}</dd>
     </dl>

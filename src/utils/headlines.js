@@ -52,11 +52,11 @@ export function headlineTile(counties, type, filter = 'all') {
 export function countySummary(county, meta, type) {
   const d = county[type]
   const med = meta.types[type].medianClearance
-  const clr = d.clearance === null ? '破獲率無法計算（0 件）' : `破獲率 ${fmtPct(d.clearance)}（中位數 ${fmtPct(med)}）`
+  const clr = d.clearance === null ? '破獲率無法計算（發生 0 件）' : `破獲率 ${fmtPct(d.clearance)}（全國中位數 ${fmtPct(med)}）`
   return [
     county.id,
-    `犯罪率 ${fmtRate(d.rate, type)}（第 ${d.rankRate}）`,
-    `件數 ${fmtCount(d.count)}（第 ${d.rankCount}）`,
+    `每十萬人犯罪率 ${fmtRate(d.rate, type)}（第 ${d.rankRate} 名）`,
+    `發生件數 ${fmtCount(d.count)} 件（第 ${d.rankCount} 名）`,
     clr,
   ]
 }

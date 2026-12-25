@@ -22,14 +22,14 @@ const { state, hover, togglePin, setBarMode } = useViewState()
 const svgRef = ref(null)
 const showTable = ref(false)
 const ROW_H = 22
-const M = { top: 40, right: 314, bottom: 8, left: 76 }
+const M = { top: 40, right: 342, bottom: 8, left: 76 }
 // 寬度＝內容區 − 間距 − 圖 B 卡片 − 本卡片內距與邊框
 const contentW = useLayoutWidth()
 const W = computed(() => contentW.value - GRID_GAP - TILE_CARD_W - CARD_CHROME)
 const H = M.top + counties.length * ROW_H + M.bottom
 const DURATION = 750
 const VAL_DX = 24 // 數值欄距離軸線右端
-const RANK_DX = 126 // 名次欄距離軸線右端（預留「0.00（0 件）」與大件數寬度）
+const RANK_DX = 142 // 名次欄距離軸線右端（預留「每十萬人犯罪率」與大件數寬度）
 
 const TYPE = { 全般: '全般刑案', 暴力: '暴力犯罪', 竊盜: '竊盜' }
 const typeLabel = computed(() => TYPE[state.crimeType])
@@ -97,11 +97,11 @@ function draw(animate) {
 	headG
 		.select('text.h-val')
 		.attr('x', innerW + VAL_DX)
-		.text(state.barMode === 'count' ? '發生件數' : '每十萬人')
+		.text(state.barMode === 'count' ? '發生件數' : '每十萬人犯罪率')
 	headG
 		.select('text.h-rank')
 		.attr('x', innerW + RANK_DX)
-		.text(state.barMode === 'count' ? '件數名次（換算後名次）' : '件數名次 → 換算後名次')
+		.text(state.barMode === 'count' ? '發生件數名次（犯罪率名次）' : '發生件數名次 → 犯罪率名次')
 
 	const rows = g
 		.selectAll('g.row')

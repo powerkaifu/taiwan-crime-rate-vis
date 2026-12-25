@@ -11,7 +11,7 @@ const { state, setCrimeType, setFilter, clearBrush } = useViewState()
 
 const groups = computed(() => [
   {
-    label: '案類',
+    label: '案件類別',
     current: state.crimeType,
     set: setCrimeType,
     options: [
@@ -21,13 +21,13 @@ const groups = computed(() => [
     ],
   },
   {
-    label: '篩選',
+    label: '縣市篩選',
     current: state.filter,
     set: setFilter,
     options: [
       { key: 'all', label: '全部 22 縣市' },
       { key: 'six', label: '只看六都' },
-      { key: 'nonSix', label: '非六都' },
+      { key: 'nonSix', label: '只看非六都' },
     ],
   },
 ])

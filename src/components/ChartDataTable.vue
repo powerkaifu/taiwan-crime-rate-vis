@@ -23,7 +23,7 @@ const rows = computed(() => {
     return {
       id: c.id,
       region: c.region,
-      six: c.isSixCity ? '是' : '',
+      six: c.isSixCity ? '是' : '否',
       count: `${f0(d.count)} 件`,
       rankCount: d.rankCount,
       rate: f2(d.rate),
@@ -59,13 +59,13 @@ const caption = computed(() => {
         <tr>
           <th scope="col">縣市</th>
           <th v-if="kind !== 'A'" scope="col">區域</th>
-          <th v-if="kind === 'A'" scope="col">六都</th>
+          <th v-if="kind === 'A'" scope="col">是否六都</th>
           <th scope="col">發生件數</th>
-          <th v-if="kind === 'A'" scope="col">件數名次</th>
+          <th v-if="kind === 'A'" scope="col">發生件數名次</th>
           <th scope="col">每十萬人犯罪率</th>
           <th scope="col">犯罪率名次</th>
           <th v-if="kind === 'A'" scope="col">名次變動</th>
-          <th v-if="isViolent" scope="col">95% 信賴區間</th>
+          <th v-if="isViolent" scope="col">犯罪率 95% 信賴區間</th>
           <th v-if="kind === 'C'" scope="col">破獲率</th>
           <th v-if="kind === 'C'" scope="col">推估人口</th>
           <th v-if="isViolent" scope="col">備註</th>

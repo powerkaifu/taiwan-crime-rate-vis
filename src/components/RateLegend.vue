@@ -18,7 +18,7 @@ const f = (v) => fmtRate(v, props.type)
       <span class="step" :style="{ background: it.color }" />
       <span class="num">{{ f(it.to) }}</span>
     </template>
-    <span class="unit">（每十萬人）</span>
+    <span class="unit">（每十萬人犯罪率）</span>
   </span>
 </template>
 

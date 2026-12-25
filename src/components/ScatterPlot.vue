@@ -386,7 +386,7 @@ function build() {
     .attr('class', 'axis-title')
     .attr('transform', `translate(-48,${innerH / 2}) rotate(-90)`)
     .attr('text-anchor', 'middle')
-    .text('破獲率')
+    .text('破獲率（%）')
 
   g.append('g').attr('class', 'cis')
   // 框選（brush）：放在圓點下層，點與懸停仍作用在圓點上；從空白處拖曳即可框選
