@@ -21,7 +21,7 @@ const contentW = useLayoutWidth()
 const svgW = computed(() => contentW.value - CARD_CHROME)
 let W = svgW.value
 const H = 480
-const M = { top: 24, right: 28, bottom: 56, left: 64 }
+const M = { top: 32, right: 28, bottom: 56, left: 64 }
 let innerW = W - M.left - M.right
 const innerH = H - M.top - M.bottom
 const DURATION = 750
@@ -133,6 +133,27 @@ function updateQuadBgs() {
   })
 }
 
+/** 更新中位數與軸方向提示標籤背景框（SVG 隱藏為 display:none 時 getBBox 會回傳 0 或拋錯，故加保護） */
+function updateMedBgs() {
+  if (!g) return
+  g.selectAll('g.med-tag, g.axis-hint-tag').each(function () {
+    const gt = d3.select(this)
+    const txNode = gt.select('text').node()
+    if (!txNode) return
+    try {
+      const bb = txNode.getBBox()
+      if (bb.width <= 0 || bb.height <= 0) return
+      gt.select('rect')
+        .attr('x', bb.x - 6)
+        .attr('y', bb.y - 3)
+        .attr('width', bb.width + 12)
+        .attr('height', bb.height + 6)
+    } catch {
+      // 隱藏狀態下 Firefox 會拋 NS_ERROR_FAILURE，切回圖表時再重算
+    }
+  })
+}
+
 function draw(animate) {
   const type = state.crimeType
   // 破獲率無法計算（連江暴力 0 件）的縣市不畫
@@ -168,30 +189,38 @@ function draw(animate) {
     .attr('y', top + 18)
     .attr('opacity', isViolent.value ? 1 : 0)
 
-  // 中位數分區線
+  // 中位數分區線與高對比膠囊標籤
+  const medX = x(medians.value.medianRate)
+  const medY = y(medians.value.medianClearance)
   g.select('line.med-x')
     .transition(t)
-    .attr('x1', x(medians.value.medianRate))
-    .attr('x2', x(medians.value.medianRate))
+    .attr('x1', medX)
+    .attr('x2', medX)
   g.select('line.med-y')
     .transition(t)
-    .attr('y1', y(medians.value.medianClearance))
-    .attr('y2', y(medians.value.medianClearance))
-  g.select('text.med-x-label')
+    .attr('y1', medY)
+    .attr('y2', medY)
+  const medXTag = g.select('g.med-x-tag')
+  medXTag
+    .select('text')
+    .text(`犯罪率中位數 ${fmtRate(medians.value.medianRate, type)}`)
+  medXTag
     .transition(t)
-    .attr('x', x(medians.value.medianRate) + 4)
-    .text(`中位數 ${fmtRate(medians.value.medianRate, type)}`)
+    .attr('transform', `translate(${medX + 10},${innerH - 10})`)
   // 暴力犯罪的破獲率中位數剛好是 100%，與參考線重合：標籤改放右側並說明
-  g.select('text.med-y-label')
+  const medYTag = g.select('g.med-y-tag')
+  medYTag
+    .select('text')
     .attr('text-anchor', isViolent.value ? 'end' : 'start')
-    .transition(t)
-    .attr('x', isViolent.value ? innerW - 6 : 6)
-    .attr('y', y(medians.value.medianClearance) - 6)
     .text(
       isViolent.value
-        ? `中位數 ${fmtPct(medians.value.medianClearance)}（與參考線重合）`
-        : `中位數 ${fmtPct(medians.value.medianClearance)}`,
+        ? `破獲率中位數 ${fmtPct(medians.value.medianClearance)}（與參考線重合）`
+        : `破獲率中位數 ${fmtPct(medians.value.medianClearance)}`,
     )
+  medYTag
+    .transition(t)
+    .attr('transform', `translate(${isViolent.value ? innerW - 10 : 10},${medY - 10})`)
+  updateMedBgs()
 
   // 象限名稱＋縣市數（以全國 22 縣市計算，不受篩選影響；落在中位數線上的不計）
   const mr = medians.value.medianRate
@@ -353,8 +382,12 @@ function build() {
     .text('灰色區：破獲率超過 100%，因為破獲數包含往年積案，不是算錯')
   g.append('line').attr('class', 'med med-x').attr('y1', 0).attr('y2', innerH)
   g.append('line').attr('class', 'med med-y').attr('x1', 0).attr('x2', innerW)
-  g.append('text').attr('class', 'med-label med-x-label').attr('y', innerH - 6)
-  g.append('text').attr('class', 'med-label med-y-label').attr('x', 6)
+  const medXTag = g.append('g').attr('class', 'med-tag med-x-tag')
+  medXTag.append('rect').attr('class', 'med-bg').attr('rx', 4)
+  medXTag.append('text').attr('class', 'med-label')
+  const medYTag = g.append('g').attr('class', 'med-tag med-y-tag')
+  medYTag.append('rect').attr('class', 'med-bg').attr('rx', 4)
+  medYTag.append('text').attr('class', 'med-label')
 
   // 象限名稱（置於四角、淺灰底標籤）：只描述位置，文字與縣市數在 draw() 更新
   const quadG = g.selectAll('g.quad').data(QUADS).join('g').attr('class', 'quad')
@@ -369,19 +402,14 @@ function build() {
     .attr('y', innerH + 44)
     .attr('text-anchor', 'middle')
     .text('每十萬人犯罪率（件）')
-  // 方向提示：先看懂軸的方向，再看象限
-  g.append('text')
-    .attr('class', 'axis-hint')
-    .attr('x', innerW)
-    .attr('y', innerH + 44)
-    .attr('text-anchor', 'end')
-    .text('犯罪率越高 →')
-  g.append('text')
-    .attr('class', 'axis-hint')
-    .attr('x', 0)
-    .attr('y', -8)
-    .attr('text-anchor', 'start')
-    .text('↑ 破獲率越高')
+  // 方向提示：先看懂軸的方向，再看象限（加底色膠囊與深色粗體，投影更清楚）
+  const xHint = g.append('g').attr('class', 'axis-hint-tag').attr('transform', `translate(${innerW - 6},${innerH + 44})`)
+  xHint.append('rect').attr('class', 'axis-hint-bg').attr('rx', 4)
+  xHint.append('text').attr('class', 'axis-hint').attr('text-anchor', 'end').text('犯罪率越高 →')
+
+  const yHint = g.append('g').attr('class', 'axis-hint-tag').attr('transform', 'translate(6,-12)')
+  yHint.append('rect').attr('class', 'axis-hint-bg').attr('rx', 4)
+  yHint.append('text').attr('class', 'axis-hint').attr('text-anchor', 'start').text('↑ 破獲率越高')
   g.append('text')
     .attr('class', 'axis-title')
     .attr('transform', `translate(-48,${innerH / 2}) rotate(-90)`)
@@ -432,11 +460,12 @@ watch(() => state.crimeType, () => draw(true))
 // 篩選會改變標題點名的縣市，標籤要重新擺放
 watch(() => state.filter, () => draw(false))
 watch(() => [state.hovered, state.pinned, state.filter, state.brushed], () => updateEmphasis())
-// 資料表切回圖表時 SVG 恢復可見，補量測一次象限標籤背景框
+// 資料表切回圖表時 SVG 恢復可見，補量測一次象限與中位數標籤背景框
 watch(showTable, async (isTable) => {
   if (!isTable) {
     await nextTick()
     updateQuadBgs()
+    updateMedBgs()
   }
 })
 // 框選被清除（Esc、清除按鈕、換案類、發現卡）時，移除圖上的框
@@ -472,7 +501,7 @@ watch(
     <ChartDataTable v-if="showTable" kind="C" :style="{ width: `${svgW}px` }" />
     <svg v-show="!showTable" ref="svgRef" :viewBox="`0 0 ${svgW} ${H}`" :width="svgW" :height="H" role="group" :aria-label="`${typeLabel}各縣市犯罪率與破獲率散佈圖，可用 Tab 鍵逐一瀏覽縣市`" />
     <ul v-show="!showTable" class="notes">
-      <li>破獲數含往年積案，破獲率可能超過 100%（非當年案件破獲比例）；在空白處拖曳可框選連動三圖。</li>
+      <li>破獲數含往年積案，破獲率可能超過 100%（例：暴力犯罪雲林縣發生 7 件、破獲 8 件，破獲率 114.3%，非當年案件破獲比例）；在空白處拖曳可框選連動三圖。</li>
       <li v-if="isViolent">水平細線＝95% 信賴區間；連江縣 0 件未畫入，破獲率中位數以 21 縣市計算。</li>
       <li v-if="onMedian > 0">有 {{ onMedian }} 縣市破獲率剛好落在中位數線上，不計入四區計數。</li>
     </ul>
@@ -586,17 +615,39 @@ svg :deep(.quad-text) {
   font-size: var(--font-min);
   font-weight: 600;
 }
+svg :deep(.axis-hint-tag) {
+  pointer-events: none;
+}
+svg :deep(.axis-hint-bg) {
+  fill: var(--paper-deep);
+  stroke: var(--slate);
+  stroke-opacity: 0.55;
+  stroke-width: 1;
+}
 svg :deep(.axis-hint) {
-  fill: var(--color-muted);
+  fill: var(--ink);
   font-size: var(--font-min);
+  font-weight: 700;
 }
 svg :deep(.med) {
-  stroke: #9aa7ab;
+  stroke: var(--slate);
+  stroke-opacity: 0.7;
   stroke-width: 1.5;
   stroke-dasharray: 5 4;
 }
+svg :deep(.med-tag) {
+  pointer-events: none;
+}
+svg :deep(.med-bg) {
+  fill: var(--sheet);
+  stroke: var(--slate);
+  stroke-width: 1;
+  opacity: 0.96;
+}
 svg :deep(.med-label) {
-  fill: var(--color-muted);
+  fill: var(--ink);
+  font-size: var(--font-min);
+  font-weight: 700;
 }
 /* 超過 100% 的區域用中性灰（黃色只留給選取） */
 svg :deep(.over100) {
