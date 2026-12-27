@@ -36,6 +36,7 @@ walkthrough.md
 *.docx
 *.doc
 *.mp4
+!movie/*.mp4
 ~$*
 
 # Claude Code 個人設定
@@ -43,4 +44,4 @@ walkthrough.md
 CLAUDE.local.md
 
 # 報告文件（不上傳）
-docs/
+report/
