@@ -9,6 +9,12 @@
 - **資料來源**：[內政部警政署《警政統計年報》2025 年（民國 114 年）](https://www.npa.gov.tw/ch/app/data/view?module=wg056&id=2217&serno=fbf5a752-9c50-4eb1-a3ac-8d4f7112c70a)
 - **重製對象**：林宗弘〈[六都治理績效比一比](https://www.thinkingtaiwan.net/article/100493)〉，想想論壇，2026-10-23
 
+## 🎬 Demo 影片
+
+[![Demo 影片：同一份資料，排序差多少？（點擊前往 YouTube 觀看）](https://img.youtube.com/vi/x0x-vs7nstk/hqdefault.jpg)](https://youtu.be/x0x-vs7nstk)
+
+點擊縮圖前往 YouTube 觀看。
+
 ## 📸 專案執行成果展示
 
 <a href="./public/screenshots/final-最新完整頁面.png" target="_blank" rel="noopener noreferrer">
