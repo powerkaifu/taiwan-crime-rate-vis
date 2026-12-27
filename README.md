@@ -3,7 +3,7 @@
 - **課程名稱**：資料分析與視覺化應用
 - **組員**：415085011 張凱富、415085047 嚴庭亞、410262690 陳予璇
 - **GitHub Repository**：https://github.com/powerkaifu/taiwan-crime-rate-vis
-- **GitHub Pages 網址**：https://powerkaifu.github.io/taiwan-crime-rate-vis/
+- **GitHub Pages**：https://powerkaifu.github.io/taiwan-crime-rate-vis/
 - **影片網址**：https://youtu.be/x0x-vs7nstk
 - **Demo 影片檔**：[線上播放 MP4](https://powerkaifu.github.io/taiwan-crime-rate-vis/movie/demo.mp4)
 - **資料來源**：[內政部警政署《警政統計年報》2025 年（民國 114 年）](https://www.npa.gov.tw/ch/app/data/view?module=wg056&id=2217&serno=fbf5a752-9c50-4eb1-a3ac-8d4f7112c70a)
